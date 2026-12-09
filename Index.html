@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de clientes</title>
+<style>
+:root{--bg:#eef3f9;--card:#fff;--tx:#14233a;--mu:#5b6b82;--pr:#1f4e8f;--pr2:#173a6b;--ln:#dde5f0;--soft:#f3f7fc;--ok:#1b7f4b;--okb:#dff3e7;--wr:#9a5b00;--wrb:#fdebc8;--bd:#a32626;--bdb:#fbe0e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.lock{overflow:hidden}
+body{min-height:100vh;display:flex;flex-direction:column}
+.wrap{flex:1;width:100%}
+body.login .wrap{display:flex;flex-direction:column;justify-content:center;padding-bottom:70px}
+.top{background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;padding:24px 16px;text-align:center}
+.top b{font-size:clamp(24px,4.2vw,36px);letter-spacing:.3px}
+.top div{font-size:clamp(14px,1.8vw,17px);opacity:.85;margin-top:4px}
+.wrap{max-width:none;margin:0;padding:0 20px 28px}
+.card.narrow{max-width:480px;width:100%;margin:16px auto}
+#lista>.card{max-width:760px;margin:16px auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 2px 8px rgba(20,35,58,.05)}
+.gr{display:flex;flex-direction:column;gap:14px;max-width:760px;margin:0 auto}
+.gr>.card{width:100%;max-width:none;margin:0}
+h2{font-size:18px;margin:0 0 6px}
+p{margin:6px 0;color:var(--mu);font-size:14px}
+input[type=email],input[type=password],input[type=text],input.code{width:100%;padding:13px;margin:8px 0;border:1px solid var(--ln);border-radius:10px;font-size:16px;color:var(--tx);font-family:inherit;background:#fff}
+input:focus{outline:2px solid var(--pr);border-color:var(--pr)}
+input.code{letter-spacing:8px;text-align:center;font-size:22px}
+.pw{position:relative}
+.pw input[type=password],.pw input[type=text]{padding-right:54px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:40px;padding:0;background:none;color:var(--mu);display:flex;align-items:center;justify-content:center}
+.eye:hover,.eye[aria-pressed=true]{color:var(--pr)}
+button{border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;width:100%;font-family:inherit}
+.btn{background:var(--pr);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.sec{background:var(--soft);color:var(--pr);border:1px solid var(--ln);margin-top:10px}
+.sec:disabled{opacity:.6}
+.cli{display:flex;align-items:center;gap:12px;text-align:left;margin:6px 0}
+.cli .cod{min-width:44px;text-align:center;background:var(--pr);color:#fff;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:700}
+.link{background:none;color:var(--pr);width:auto;padding:8px 0}
+.err{color:var(--bd);font-size:14px;margin:6px 0;min-height:18px}
+.err a{color:var(--pr);font-weight:700}
+.hidden{display:none!important}
+.hbar{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:26px 0 6px}
+.hello{text-align:left}
+.hello h1{margin:0;font-size:clamp(24px,4vw,34px);color:var(--pr2)}
+.hello h1 span:first-child{font-size:1.1em}
+.hello p{font-size:16px;margin:4px 0 0}
+#rsm{text-align:center;font-size:16px;margin:0 0 14px}
+.em{font-size:16px;color:var(--pr);font-weight:700;word-break:break-all;margin:2px 0 8px}
+.foot{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:26px}
+.foot .btn{width:auto;padding:13px 28px}
+.bar h2{margin:0;font-size:22px}
+.cnt{font-weight:800;color:var(--pr);font-variant-numeric:tabular-nums}
+.venc{background:var(--wrb);color:var(--wr);border-radius:10px;padding:10px;font-size:14px;margin:8px 0;text-align:center;font-weight:600}
+.ses{margin:14px 0 4px}
+.ses>b{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0}
+.chips span{display:block;padding:8px 12px;border:1px solid var(--ln);border-radius:99px;font-size:13px;font-weight:600;color:var(--mu);background:#fff}
+.chips input:checked+span{background:var(--pr);color:#fff;border-color:var(--pr)}
+.chips input:focus-visible+span{outline:2px solid var(--pr)}
+.ses small{display:block;color:var(--mu);font-size:12px;margin-top:8px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.head small,.hero small,.deuda small,.grid span,.due small{color:var(--mu);font-size:12px;display:block}
+.head b{font-size:17px;word-break:break-all}
+.badge{font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;background:var(--okb);color:var(--ok);white-space:nowrap}
+.badge.mora{background:var(--wrb);color:var(--wr)}
+.badge.inc{background:var(--bdb);color:var(--bd)}
+.due{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:12px;background:#fff;border:1px solid var(--ln)}
+.due b{font-size:16px;display:block}
+.due .q{font-size:13px;color:var(--pr);font-weight:600}
+.due .pill{font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--pr);color:#fff;text-align:center}
+.due.pronto .pill{background:var(--wr)}
+.due.rojo .pill{background:var(--bd)}
+.hoy{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--wr);color:#fff;font-weight:700;font-size:14px;text-align:center}
+.hero{text-align:center;background:var(--soft);border:1px solid var(--ln);border-radius:14px;padding:16px;margin:14px 0}
+.hero .big{font-size:30px;font-weight:800;color:var(--pr);margin:4px 0}
+.hero .sm{font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.grid div{font-size:15px;font-weight:600}
+.deuda{text-align:center;background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;border-radius:14px;padding:16px;margin-top:18px}
+.deuda small{color:#fff;opacity:.85;font-size:13px}
+.deuda .big{font-size:30px;font-weight:800;margin-top:2px}
+.loan-preview{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin:14px 0 4px}
+.loan-preview .amount small,.loan-preview .total small{display:block;color:var(--mu);font-size:12px}
+.loan-preview .amount b{display:block;color:var(--pr);font-size:27px;line-height:1.2;font-weight:800}
+.loan-preview .total{text-align:right}
+.loan-preview .total b{display:block;font-size:17px;color:var(--tx)}
+.refpromo{margin:14px 0 4px;padding:15px;border:1px solid #b9e4ce;border-radius:13px;background:#effaf3}
+.refpromo b{display:block;color:#176b43;font-size:15px;margin-bottom:5px}
+.refpromo p{color:#426b56;font-size:13px;margin:0 0 10px}
+.refpromo .wa{margin-top:0}
+.no-loan{text-align:center;padding:24px 18px}
+.no-loan .capital{font-size:30px;font-weight:800;color:var(--pr);margin:5px 0 12px}
+.no-loan p{font-size:14px}
+@media(max-width:420px){.loan-preview .amount b{font-size:24px}}
+.nota{text-align:center;color:var(--mu);font-size:12px;margin:22px auto 0;max-width:620px}
+.ld{text-align:center;padding:34px 10px 10px}
+.ring{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;border:5px solid #d5e1f3;border-top-color:var(--pr);animation:gira 1s linear infinite}
+.ld h3{font-size:24px;margin:0;color:var(--pr2)}
+.ld .d{animation:par 1.2s infinite;opacity:.2}
+.ld .d:nth-child(2){animation-delay:.2s}.ld .d:nth-child(3){animation-delay:.4s}
+.ld p{font-size:16px;margin-top:8px}
+.sk{height:14px;border-radius:8px;margin:12px 0;background:linear-gradient(90deg,#e6edf7 25%,#f5f8fc 50%,#e6edf7 75%);background-size:200% 100%;animation:brilla 1.4s infinite}
+.sk.h{height:70px;border-radius:14px}.sk.w{width:55%}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes par{50%{opacity:1}}
+@keyframes brilla{to{background-position:-200% 0}}
+.vab{margin-top:10px}
+.btn.acc3,a.btn.acc3{background:#e3f4ea;color:#17643f;border:1px solid #b9e2c8}
+.btn.acc3:hover,a.btn.acc3:hover{background:#d5eede}
+.inf .btn.acc3{margin-top:10px}
+.mo{position:fixed;inset:0;background:rgba(15,28,48,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.md{background:#fff;border-radius:16px;width:100%;max-width:1180px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--ln)}
+.mh small{color:var(--mu);font-size:12px;display:block}
+.mh b{font-size:18px}
+.mh button{width:40px;height:40px;padding:0;background:var(--soft);color:var(--tx);font-size:18px;flex:none}
+#mb{padding:16px 18px;overflow:auto}
+.tw{overflow:auto;border:1px solid var(--ln);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th{background:var(--pr);color:#fff;font-weight:600;padding:10px 12px;text-align:left;position:sticky;top:0;z-index:2}
+td{padding:10px 12px;border-top:1px solid var(--ln)}
+tbody tr:nth-child(even){background:var(--soft)}
+th.r,td.r{text-align:right}
+tfoot td{font-weight:800;background:#e8f0fb!important;border-top:2px solid var(--pr)}
+.tg{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#e3edfa;color:var(--pr)}
+.tg.can{background:var(--okb);color:var(--ok)}
+.inf{margin-top:14px}
+a.wa{display:block;text-align:center;text-decoration:none;background:#1b8f4d;color:#fff;margin-top:10px;padding:13px;border-radius:10px;font-weight:600;font-size:15px}
+a.wa:hover{background:#17793f}
+.md.sm{max-width:660px}
+.lede{font-size:15px;margin:0 0 16px}
+.accs{display:flex;flex-direction:column;gap:12px;margin-bottom:26px}
+.acc{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid var(--ln);border-left:5px solid var(--ac);border-radius:14px;padding:14px 16px}
+.acc b.an{display:block;font-size:16px;margin-bottom:4px}
+.acc p{margin:0;font-size:14px;line-height:1.6}
+.acc p b{color:var(--tx);font-weight:600}
+.cp{width:auto;flex:none;background:transparent;border:1px solid var(--ln);color:var(--tx);border-radius:99px;padding:9px 16px;font-size:13px;white-space:nowrap;transition:background .15s,color .15s}
+.cp:hover{border-color:var(--ac);color:var(--pr)}
+.cp.copied{background:#bff2da;color:#0f5c3e;border-color:#86e3b6}
+.stt{font-size:18px;margin:0 0 12px}
+ol.steps{list-style:none;margin:0 0 24px;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:12px}
+ol.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mu);line-height:1.5}
+ol.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#0c7d72;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+ol.steps a{color:var(--pr);font-weight:700}
+.alert{background:var(--wrb);border:1px solid #f0d49a;border-radius:14px;padding:16px 18px;color:var(--wr);font-size:14px;line-height:1.6}
+.alert .at{font-weight:800;margin-bottom:6px}
+.alert p{color:var(--wr);margin:0}
+.alert p+p{margin-top:8px}
+@media(max-width:420px){.acc{flex-direction:column;align-items:flex-start}.cp{width:100%}}
+.hint{font-size:12px;color:var(--mu);margin:0 0 8px}
+@media(min-width:760px){.hint{display:none}.card.narrow{padding:32px}.narrow h2{font-size:28px}.narrow p{font-size:16px}input[type=email],input[type=password],input[type=text],input.code{font-size:18px;padding:15px}.narrow button{font-size:17px;padding:15px}.narrow .eye{width:44px;height:40px;padding:0}.top{padding:32px 16px}}
+@media(max-width:560px){.mo{padding:0;align-items:flex-end}.md{max-height:94vh;border-radius:16px 16px 0 0}.gr>.card{flex:1 1 100%;max-width:none}.foot{flex-direction:column;align-items:stretch}.foot .btn{width:100%}body.login .wrap{justify-content:flex-start;padding-top:8px}}
+</style>
+</head>
+<body>
+<div class="top"><b>Portal de clientes</b><div>Consulta tus préstamos de forma segura</div></div>
+<div class="wrap">
+
+<section id="a" class="card narrow hidden">
+  <h2>Ingresa a tu cuenta</h2>
+  <p>Escribe tu correo registrado y te enviaremos un código de 6 dígitos.</p>
+  <input id="em" type="email" placeholder="Túcorreo" autocomplete="email">
+  <div id="e1" class="err" role="alert"></div>
+  <button class="btn" id="b1" onclick="pedir()">Enviar código</button>
+</section>
+
+<section id="b" class="card narrow hidden">
+  <h2>Revisa tu correo</h2>
+  <p class="em" id="eml"></p>
+  <p>Busca el código en tu bandeja de entrada. Si no lo encuentras, revisa tu bandeja de spam.</p>
+  <p>Escribe el código que te enviamos. Vence en <span class="cnt" id="cnt">10:00</span></p>
+  <div id="vc" class="venc hidden">Tu código venció. Solicita uno nuevo.</div>
+  <input id="cd" class="code" inputmode="numeric" maxlength="6" placeholder="······" autocomplete="one-time-code">
+  <div class="ses"><b>¿No quieres que te pidamos código otra vez? Mantén tu sesión iniciada por:</b>
+    <div class="chips">
+      <label><input type="radio" name="ses" value="0" checked><span>No mantener</span></label>
+      <label><input type="radio" name="ses" value="1"><span>1 hora</span></label>
+      <label><input type="radio" name="ses" value="3"><span>3 horas</span></label>
+      <label><input type="radio" name="ses" value="6"><span>6 horas</span></label>
+      <label><input type="radio" name="ses" value="24"><span>24 horas</span></label>
+    </div>
+    <small>Usa esta opción solo en tu dispositivo personal.</small>
+  </div>
+  <div id="e2" class="err" role="alert"></div>
+  <button class="btn" id="b2" onclick="verificar()">Entrar</button>
+  <button class="sec" id="rs" onclick="reenviar()">Volver a enviar código</button>
+</section>
+
+<section id="claveAdmin" class="card narrow hidden">
+  <h2>Verificación administrativa</h2>
+  <p>El código fue validado. Ahora escribe la clave configurada en la tabla Empresa.</p>
+  <div class="pw">
+    <input id="claveAdminInput" type="password" placeholder="Clave administrativa" autocomplete="current-password">
+    <button type="button" class="eye" id="eyeAdmin" onclick="verClave()" aria-label="Mostrar clave" aria-pressed="false"></button>
+  </div>
+  <div id="eAdmin" class="err" role="alert"></div>
+  <button class="btn" id="bAdmin" onclick="validarClaveAdmin()">Validar clave</button>
+  <button class="sec" onclick="salir()">Cancelar</button>
+</section>
+
+<section id="adminPanel" class="card narrow hidden">
+  <h2>Panel de administración</h2>
+  <p>Selecciona un cliente para consultar su portal y sus préstamos.</p>
+  <input id="buscarAdmin" type="text" placeholder="Buscar por nombre o código" oninput="filtrarClientesAdmin()">
+  <div id="listaClientesAdmin" style="margin-top:12px"></div>
+  <div id="eListaAdmin" class="err" role="alert"></div>
+  <button class="sec" onclick="salir()">Cerrar sesión administrativa</button>
+</section>
+
+<section id="c" class="hidden">
+  <button id="volverAdmin" class="link hidden" onclick="volverPanelAdmin()">← Volver al panel de administración</button>
+  <div class="hbar">
+    <div class="hello"><h1><span id="se"></span> <span id="sg"></span></h1></div>
+  </div>
+  <p id="rsm" class="hidden">Este es el resumen de tus préstamos.</p>
+  <div id="lista"></div>
+  <div class="foot"><button class="link" onclick="salir()">Cerrar sesión</button></div>
+  <div class="nota" id="nota"></div>
+</section>
+
+</div>
+
+<div id="mo" class="mo hidden" onclick="if(event.target===this)cerrar()">
+  <div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="mh"><div><small id="mk">Abonos realizados</small><b id="mt"></b></div><button onclick="cerrar()" aria-label="Cerrar">✕</button></div>
+    <div id="mb"></div>
+  </div>
+</div>
+
+<script>
+var API_URL="https://script.google.com/macros/s/AKfycbxq5RY_un5OT9cRrU7oqeFh6ynCvoqumQejEvFykBxVGVptTNKqmmaFmYvX0gOBoQ67IA/exec";
+function GS(){
+  var s=function(){},f=function(){},o={withSuccessHandler:function(x){s=x;return o},withFailureHandler:function(x){f=x;return o}};
+  ["enviarCodigo","verificarCodigo","verificarClaveAdmin","listarClientesAdmin","seleccionarClienteAdmin","misPrestamos","misAbonos"].forEach(function(n){
+    o[n]=function(){
+      var a=[].slice.call(arguments);
+      if(typeof google!=="undefined"&&google.script&&google.script.run){var g=google.script.run.withSuccessHandler(s).withFailureHandler(f);g[n].apply(g,a)}
+      else{fetch(API_URL,{method:"POST",body:JSON.stringify({fn:n,args:a})}).then(function(r){return r.json()}).then(s).catch(f)}
+    };
+  });
+  return o;
+}
+var WA="",token="",tokenAdmin="",challengeAdmin="",EMAIL="",EXP=0,REFS=[],AB={},CLIENTES_ADMIN=[],tV=0,tR=0,tm=null,tl=null,KEY="pc_sesion",HORAS_SESION=0;
+var OJO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var OJO_OFF='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function $(i){return document.getElementById(i)}
+function ver(id){["a","b","c","claveAdmin","adminPanel"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)});document.body.classList.toggle("login",id!=="c") }
+function saludo(n){var h=new Date().getHours(),a=h>=5&&h<12?["Buenos días","🌅"]:(h<19?["Buenas tardes","☀️"]:["Buenas noches","🌙"]);return [n?a[0]+", "+n:a[0],a[1]]}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function sget(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+function sset(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
+function mmss(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+
+function msgErr(r){
+  if(r.noExiste){
+    var w=r.whatsapp?' <a href="https://wa.me/'+esc(r.whatsapp)+'" target="_blank" rel="noopener">Escribir por WhatsApp</a>':"";
+    return "Correo ingresado no existe, verifique su correo y vuélvalo a intentar. Si desea cambiar su correo, solicite el cambio por WhatsApp para que pueda ingresar."+w;
+  }
+  if(r.limite)return "Alcanzaste el máximo de códigos por hora. Intenta de nuevo en "+Math.max(1,Math.ceil((r.espera||60)/60))+" minuto(s).";
+  if(r.espera)return "Por seguridad, espera "+r.espera+" segundos para pedir otro código.";
+  return esc(r.msg||"No se pudo enviar. Intenta de nuevo.");
+}
+function pedir(){
+  var v=$("em").value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(v)){$("e1").textContent="Escribe un correo válido.";return}
+  $("e1").textContent="";$("b1").disabled=true;$("b1").textContent="Verificando...";
+  GS().withSuccessHandler(function(r){
+    $("b1").disabled=false;$("b1").textContent="Enviar código";
+    if(!r.ok){$("e1").innerHTML=msgErr(r);return}
+    EMAIL=v;$("eml").textContent=v;$("cd").value="";$("e2").textContent="";ver("b");cuenta();$("cd").focus();
+  }).withFailureHandler(function(){
+    $("b1").disabled=false;$("b1").textContent="Enviar código";$("e1").textContent="No se pudo enviar. Intenta de nuevo.";
+  }).enviarCodigo(v);
+}
+function cuenta(){
+  var n=Date.now();tV=n+600000;tR=n+60000;clearInterval(tm);tm=setInterval(tick,500);tick();
+}
+function tick(){
+  var n=Date.now(),r=tV-n,s=Math.ceil((tR-n)/1000),ex=r<=0;
+  $("cnt").textContent=mmss(r);$("vc").classList.toggle("hidden",!ex);$("b2").disabled=ex;
+  $("rs").disabled=s>0;$("rs").textContent=s>0?"Volver a enviar código (disponible en "+s+" s)":"Volver a enviar código";
+  if(ex&&s<=0)clearInterval(tm);
+}
+function reenviar(){
+  $("rs").disabled=true;$("e2").textContent="";
+  GS().withSuccessHandler(function(r){
+    if(!r.ok){$("e2").innerHTML=msgErr(r);tick();return}
+    $("cd").value="";cuenta();
+  }).withFailureHandler(function(){$("e2").textContent="No se pudo enviar. Intenta de nuevo.";tick()}).enviarCodigo(EMAIL);
+}
+function verClave(){
+  var i=$("claveAdminInput"),mostrar=i.type==="password",b=$("eyeAdmin");
+  i.type=mostrar?"text":"password";b.innerHTML=mostrar?OJO_OFF:OJO;
+  b.setAttribute("aria-pressed",mostrar?"true":"false");b.setAttribute("aria-label",mostrar?"Ocultar clave":"Mostrar clave");i.focus();
+}
+function resetOjo(){
+  $("claveAdminInput").type="password";$("eyeAdmin").innerHTML=OJO;
+  $("eyeAdmin").setAttribute("aria-pressed","false");$("eyeAdmin").setAttribute("aria-label","Mostrar clave");
+}
+function verificar(){
+  HORAS_SESION=parseInt(document.querySelector("input[name=ses]:checked").value,10);
+  $("b2").disabled=true;$("b2").textContent="Verificando...";
+  GS().withSuccessHandler(function(r){
+    $("b2").textContent="Entrar";tick();
+    if(!r.ok){$("e2").textContent="Código incorrecto o vencido.";return}
+    clearInterval(tm);$("e2").textContent="";
+    if(r.necesitaClave){challengeAdmin=r.challenge;$("claveAdminInput").value="";resetOjo();$("eAdmin").textContent="";ver("claveAdmin");$("claveAdminInput").focus();return;}
+    token=r.token;EXP=r.exp;tokenAdmin="";
+    sset(HORAS_SESION>0?{t:r.token,x:r.exp,admin:false}:null);ver("c");cargar();
+  }).withFailureHandler(function(){
+    $("b2").textContent="Entrar";tick();$("e2").textContent="Error. Intenta de nuevo.";
+  }).verificarCodigo(EMAIL,$("cd").value.trim(),HORAS_SESION);
+}
+function validarClaveAdmin(){
+  var clave=$("claveAdminInput").value;
+  if(!clave){$("eAdmin").textContent="Escribe la clave administrativa.";return;}
+  $("bAdmin").disabled=true;$("bAdmin").textContent="Validando...";
+  GS().withSuccessHandler(function(r){
+    $("bAdmin").disabled=false;$("bAdmin").textContent="Validar clave";
+    if(!r.ok){$("eAdmin").textContent=r.error||"No se pudo validar la clave.";return;}
+    tokenAdmin=r.token;token=tokenAdmin;EXP=r.exp;challengeAdmin="";
+    sset(HORAS_SESION>0?{t:tokenAdmin,x:EXP,admin:true}:null);
+    cargarClientesAdmin();
+  }).withFailureHandler(function(){ $("bAdmin").disabled=false;$("bAdmin").textContent="Validar clave";$("eAdmin").textContent="Error al validar. Intenta de nuevo."; }).verificarClaveAdmin(challengeAdmin,clave,HORAS_SESION);
+}
+function cargarClientesAdmin(){
+  ver("adminPanel");$("listaClientesAdmin").innerHTML="Cargando clientes...";$("eListaAdmin").textContent="";
+  GS().withSuccessHandler(function(r){
+    if(!r.ok){$("listaClientesAdmin").textContent="";$("eListaAdmin").textContent=r.error||"No se pudo cargar la lista.";return;}
+    CLIENTES_ADMIN=r.clientes||[];renderClientesAdmin(CLIENTES_ADMIN);
+  }).withFailureHandler(function(){ $("listaClientesAdmin").textContent="";$("eListaAdmin").textContent="Error al consultar clientes."; }).listarClientesAdmin(tokenAdmin);
+}
+function renderClientesAdmin(lista){
+  if(!lista.length){$("listaClientesAdmin").innerHTML="<p>No hay clientes registrados.</p>";return;}
+  $("listaClientesAdmin").innerHTML=lista.map(function(c){return '<button class="sec cli" data-id="'+esc(c.id)+'" onclick="abrirClienteAdmin(this.dataset.id)"><span class="cod">'+esc(c.id)+'</span><b>'+esc(c.nombre)+'</b></button>';}).join("");
+}
+function filtrarClientesAdmin(){
+  var q=$("buscarAdmin").value.toLowerCase().trim();
+  renderClientesAdmin(CLIENTES_ADMIN.filter(function(c){return (c.nombre+" "+c.id).toLowerCase().indexOf(q)>=0;}));
+}
+function abrirClienteAdmin(id){
+  $("eListaAdmin").textContent="";$("volverAdmin").classList.remove("hidden");
+  $("se").textContent="";$("sg").textContent="";
+  ver("c");cargando();
+  function volver(msg){clearInterval(tl);$("volverAdmin").classList.add("hidden");ver("adminPanel");$("eListaAdmin").textContent=msg}
+  GS().withSuccessHandler(function(r){
+    if(!r.ok){if(r.expirada){salir("Tu sesión administrativa venció. Ingresa de nuevo.");return}volver(r.error||"No se pudo abrir el cliente.");return}
+    token=r.token;EXP=r.exp;AB={};
+    sset(HORAS_SESION>0?{t:tokenAdmin,x:EXP,admin:true}:null);
+    if(r.datos)mostrar(r.datos);else cargar();
+  }).withFailureHandler(function(){volver("Error al abrir el cliente.")}).seleccionarClienteAdmin(tokenAdmin,id);
+}
+function volverPanelAdmin(){clearInterval(tl);token=tokenAdmin;AB={};$("volverAdmin").classList.add("hidden");cargarClientesAdmin();}
+
+function salir(msg){
+  sset(null);token="";tokenAdmin="";challengeAdmin="";HORAS_SESION=0;AB={};$("volverAdmin").classList.add("hidden");clearInterval(tl);clearInterval(tm);$("cd").value="";$("lista").innerHTML="";$("nota").textContent="";$("se").textContent="";$("sg").textContent="";$("rsm").classList.add("hidden");
+  $("e1").textContent=msg||"";ver("a");
+}
+
+function esq(){return '<div class="card"><div class="sk w"></div><div class="sk h"></div><div class="sk"></div><div class="sk w"></div><div class="sk h"></div></div>'}
+function cargando(){
+  var m=["Consultando tu información…","Calculando intereses al día de hoy…","Revisando tus pagos…","Casi listo…"],i=0;
+  $("rsm").classList.add("hidden");
+  $("lista").innerHTML='<div class="ld"><div class="ring"></div><h3>Preparando tus préstamos<span class="d">.</span><span class="d">.</span><span class="d">.</span></h3><p id="lm">'+m[0]+'</p></div><div class="gr">'+esq()+esq()+'</div>';
+  clearInterval(tl);tl=setInterval(function(){i=Math.min(i+1,m.length-1);if($("lm"))$("lm").textContent=m[i]},1800);
+}
+function mostrar(r){
+    clearInterval(tl);
+    if(!r.ok){
+      if(r.expirada){salir("Tu sesión venció. Ingresa de nuevo.");return}
+      $("lista").innerHTML='<div class="card"><p>'+esc(r.error||"Error")+'</p></div>';return;
+    }
+    var sa=saludo(r.nombre);$("se").textContent=sa[1];$("sg").textContent=sa[0];
+    WA=String(r.whatsapp||"").replace(/\D/g,"");
+    $("rsm").classList.toggle("hidden",!r.prestamos.length);
+    if(!r.prestamos.length){
+      var cap=num(r.capitalMaximo),capital=cap===null?"Por consultar":fmt({v:r.capitalMaximo,t:"dinero"});
+      var link=WA?' <a class="wa" href="'+waNuevo()+'" target="_blank" rel="noopener">Solicitar un préstamo por WhatsApp</a>':'<p>No está disponible el contacto por WhatsApp en este momento.</p>';
+      $("lista").innerHTML='<div class="card no-loan"><h2>¡Tenemos una opción para ti!</h2><p>Puedes solicitar un préstamo. Según tu registro, tienes un capital máximo disponible de:</p><div class="capital">'+capital+'</div><p>Escríbenos para iniciar tu solicitud.</p>'+link+'</div>';
+      return;
+    }
+    $("lista").innerHTML='<div class="gr">'+r.prestamos.map(tarjeta).join("")+'</div>';
+    var d=new Date(),hasta=EXP?" Tu sesión está activa hasta las "+new Date(EXP).toLocaleTimeString("es-SV",{hour:"2-digit",minute:"2-digit"})+".":"";
+    $("nota").textContent="Información actualizada al "+d.toLocaleDateString("es-SV")+" a las "+d.toLocaleTimeString("es-SV",{hour:"2-digit",minute:"2-digit"})+". Los valores son informativos y se calculan a la fecha de tu consulta. Si tienes dudas, comunícate con nosotros."+hasta;
+}
+function cargar(){
+  cargando();
+  GS().withSuccessHandler(mostrar).withFailureHandler(function(){
+    clearInterval(tl);$("lista").innerHTML='<div class="card"><p>No pudimos cargar tus préstamos. Intenta más tarde.</p></div>';
+  }).misPrestamos(token);
+}
+
+function num(v){var n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isNaN(n)?null:n}
+function fmt(c){
+  var v=c.v;
+  if(v===""||v==null)return "-";
+  if(c.t==="dinero"){var n=num(v);return n===null?esc(v):"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+  if(c.t==="meses"){var mm=num(v);return mm===null?esc(v):mm+(mm===1?" Mes":" Meses")}
+  if(c.t==="pct"){var p=num(v);return p===null?esc(v):(Math.round(p*10000)/100)+"%"}
+  if(c.t==="fechatxt"){var s=String(v).replace(/\s*hora\s*:.*$/i,"").replace(/\s*(?:[,\-T]|a\s+las?)?\s*\d{1,2}:\d{2}.*$/i,"").trim(),q=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);return esc(q?q[3]+"/"+q[2]+"/"+q[1]:s)}
+  if(c.t==="fecha"){var m=String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?esc(("0"+m[2]).slice(-2)+"/"+("0"+m[1]).slice(-2)+"/"+m[3]):esc(v)}
+  return esc(v);
+}
+function get(p,k){for(var i=0;i<p.length;i++){if(p[i].k===k)return p[i]}return {k:k,v:"",t:"texto",e:""}}
+
+function venc(p){
+  var f=get(p,"fmax"),m=String(f.v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(!m)return "";
+  var due=new Date(+m[3],+m[1]-1,+m[2]),t=new Date();t.setHours(0,0,0,0);
+  var d=Math.round((due-t)/864e5),cl=d<0?" rojo":(d<=3?" pronto":""),tx;
+  if(d>1)tx="Vence en "+d+" días";else if(d===1)tx="Vence mañana";else if(d===0)tx="Vence hoy";else tx="Vencido hace "+(-d)+(d===-1?" día":" días");
+  return '<div class="due'+cl+'"><div><small>'+esc(f.e)+'</small><b>'+fmt(f)+'</b>'+'</div><span class="pill">'+tx+'</span></div>'+
+    (d===0?'<div class="hoy">Es día de pagar. Paga ahora para evitar intereses moratorios.</div>':"");
+}
+function tarjeta(p,i){
+  REFS[i]=get(p,"ref").v;
+  var est=get(p,"est").v,cls=/mora/i.test(est)?"mora":(/incob/i.test(est)?"inc":"");
+  var pend=get(p,"pend"),total=get(p,"total"),refin=num(get(p,"refin").v)===1;
+  var aparte=["ref","est","pend","total","fmax","refin"];
+  var det=p.filter(function(c){return aparte.indexOf(c.k)<0}).map(function(c){var x=fmt(c);if(c.k==="tasa"&&get(p,"per").v)x+=" "+esc(get(p,"per").v);return '<div><span>'+esc(c.e)+'</span>'+x+'</div>'}).join("");
+  var promo=refin?'<div class="refpromo"><b>🎉 ¡Tu préstamo puede ser refinanciable!</b><p>Puedes solicitar una refinanciación. Está sujeta a que tu deuda no supere el máximo establecido y a la revisión correspondiente.</p>'+(WA?'<a class="wa" href="'+waRefin(REFS[i])+'" target="_blank" rel="noopener">Solicitar refinanciamiento por WhatsApp</a>':'<p>El contacto por WhatsApp no está disponible en este momento.</p>')+'</div>':'';
+  return '<div class="card">'+
+    '<div class="head"><div><small>'+esc(get(p,"ref").e)+'</small><b>'+esc(get(p,"ref").v||"-")+'</b></div><span class="badge '+cls+'">'+esc(est||"-")+'</span></div>'+
+    '<div class="loan-preview"><div class="amount"><small>'+esc(pend.e)+'</small><b>'+fmt(pend)+'</b></div><div class="total"><small>'+esc(total.e)+'</small><b>'+fmt(total)+'</b></div></div>'+
+    venc(p)+promo+
+    '<button class="sec" onclick="info('+i+',this)">Ver información del préstamo</button><div class="inf hidden" id="in'+i+'"><div class="grid">'+det+'</div>'+
+    '<button class="btn acc3" onclick="abonos('+i+')">Ver abonos realizados</button>'+
+    '<a class="btn wa acc3" href="'+wa(REFS[i])+'" target="_blank" rel="noopener">Notificar que realicé un abono a este préstamo</a>'+
+    '<button class="btn acc3" onclick="cuentas()">Cuentas para pagos</button></div></div>';
+}
+
+function abonos(i){
+  $("md").classList.remove("sm");$("mk").textContent="Abonos realizados";
+  var ref=REFS[i];$("mt").textContent="Referencia "+ref;$("mo").classList.remove("hidden");document.body.classList.add("lock");
+  if(AB[ref]){$("mb").innerHTML=AB[ref];return}
+  $("mb").innerHTML='<div class="ld"><div class="ring"></div><h3>Buscando tus abonos<span class="d">.</span><span class="d">.</span><span class="d">.</span></h3></div>';
+  GS().withSuccessHandler(function(r){
+    if(!r.ok){if(r.expirada){cerrar();salir("Tu sesión venció. Ingresa de nuevo.");return}$("mb").innerHTML="<p>"+esc(r.error||"Error")+"</p>";return}
+    AB[ref]=tabla(r.pagos);$("mb").innerHTML=AB[ref];
+  }).withFailureHandler(function(){$("mb").innerHTML="<p>No pudimos cargar los abonos. Intenta más tarde.</p>"}).misAbonos(token,ref);
+}
+function tabla(pg){
+  if(!pg.length)return '<p style="text-align:center;padding:20px">Aún no hay abonos registrados para este préstamo.</p>';
+  var th="";
+  pg[0].forEach(function(c){th+='<th class="'+(c.t==="dinero"?"r":"")+'">'+esc(c.e)+'</th>'});
+  var rows=pg.map(function(p){
+    return "<tr>"+p.map(function(c){
+      var x=fmt(c);
+      if(c.k==="tipo")x='<span class="tg'+(/cancel/i.test(c.v)?" can":"")+'">'+esc(c.v||"-")+'</span>';
+      return '<td class="'+(c.t==="dinero"?"r":"")+'">'+x+'</td>';
+    }).join("")+"</tr>";
+  }).join("");
+  return '<p class="hint">Desliza hacia los lados para ver todas las columnas →</p><div class="tw"><table><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p style="margin-top:10px">'+pg.length+(pg.length===1?" pago registrado":" pagos registrados")+', del más reciente al más antiguo. Comprobante informativo.</p>';
+}
+function info(i,b){var h=$("in"+i).classList.toggle("hidden");b.textContent=h?"Ver información del préstamo":"Ocultar información del préstamo"}
+function wa(ref){
+  var t="Hola, he realizado un abono a este préstamo con número de referencia: "+ref+"\nPor el monto de: \nEn un momento le envío la imagen del comprobante.";
+  return "https://wa.me/"+WA+"?text="+encodeURIComponent(t);
+}
+function waRefin(ref){
+  var t="Hola, estoy interesado en refinanciar mi préstamo con referencia: "+ref+". Deseo llenar la solicitud.";
+  return "https://wa.me/"+WA+"?text="+encodeURIComponent(t);
+}
+function waNuevo(){
+  var t="Hola, estoy interesado en solicitar un préstamo. Deseo conocer los requisitos y llenar la solicitud.";
+  return "https://wa.me/"+WA+"?text="+encodeURIComponent(t);
+}
+
+var CUENTAS=[
+ {b:"Banco Agrícola",t:"Eliazar David Herrera Espinoza",n:"3850336924",c:"#1A1A1A"},
+ {b:"Fedecrédito (Cajas de crédito)",t:"Eliazar David Herrera Espinoza",n:"180000386987",c:"#8DB600"},
+ {b:"Banco Cuscatlán",t:"Sofía Beatriz Pineda De Herrera",n:"401495000014059",c:"#0B4F8A"},
+ {b:"Banco Promérica",t:"Sofía Beatriz Pineda De Herrera",n:"20000023013195",c:"#137A4B"}];
+function cuentas(){
+  $("md").classList.add("sm");$("mk").textContent="Pagos";$("mt").textContent="Cuentas para pagos";
+  var tit=[];CUENTAS.forEach(function(c){if(tit.indexOf(c.t)<0)tit.push(c.t)});
+  $("mb").innerHTML='<p class="lede">Elige la cuenta que más te convenga y realiza tu depósito o transferencia. Luego solo confirma el pago por WhatsApp.</p>'+
+    '<div class="accs">'+CUENTAS.map(function(c,i){
+      return '<div class="acc" style="--ac:'+c.c+'"><div><b class="an">'+esc(c.b)+'</b><p>Titular: <b>'+esc(c.t)+'</b><br>Cuenta: <b>'+esc(c.n)+'</b></p></div><button class="cp" onclick="copiar('+i+',this)">Copiar cuenta</button></div>'}).join("")+'</div>'+
+    '<h3 class="stt">Confirma tu pago</h3><ol class="steps"><li>Realiza tu depósito o transferencia a la cuenta de tu preferencia.</li>'+
+    '<li><span>Envía el comprobante por <a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">WhatsApp</a> para confirmar tu pago y procesarlo más rápido.</span></li></ol>'+
+    '<div class="alert"><div class="at">🔒 Protege tu dinero</div><p>Nunca te pediremos depositar a nombre de terceras personas. Las únicas cuentas válidas son a nombre de <b>'+tit.map(esc).join('</b> o <b>')+'</b>.</p><p>Si no puedes depositar a estos titulares, coordinamos el pago a domicilio y en efectivo.</p></div>';
+  $("mo").classList.remove("hidden");document.body.classList.add("lock");
+}
+function copiar(i,b){
+  var n=CUENTAS[i].n;
+  function ok(){b.textContent="✓ Cuenta copiada";b.classList.add("copied");clearTimeout(b._t);b._t=setTimeout(function(){b.textContent="Copiar cuenta";b.classList.remove("copied")},1800)}
+  function plan(){try{var t=document.createElement("textarea");t.value=n;t.setAttribute("readonly","");t.style.cssText="position:fixed;top:0;left:-9999px";document.body.appendChild(t);t.select();document.execCommand("copy");document.body.removeChild(t);ok()}catch(e){}}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(n).then(ok).catch(plan)}else{plan()}}catch(e){plan()}
+}
+function cerrar(){$("mo").classList.add("hidden");document.body.classList.remove("lock")}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")cerrar();
+  if(e.key==="Enter"){if(!$("a").classList.contains("hidden"))pedir();else if(!$("b").classList.contains("hidden")&&!$("b2").disabled)verificar();else if(!$("claveAdmin").classList.contains("hidden"))validarClaveAdmin()}
+});
+resetOjo();
+(function(){
+  var s=sget();
+  if(s&&s.t&&s.x>Date.now()){token=s.t;EXP=s.x;if(s.admin){tokenAdmin=s.t;cargarClientesAdmin()}else{ver("c");cargar()}}else{sset(null);ver("a")}
+})();
+</script>
+</body>
+</html>
